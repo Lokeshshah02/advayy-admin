@@ -7,6 +7,7 @@ import { StatCard } from '../components/common/StatCard';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { AdminLayout } from '../components/layout/AdminLayout';
 import { useAuth } from '../contexts/AuthContext';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { AdminService } from '../services/adminService';
 import type {
   AdminOrderItem,
@@ -34,6 +35,7 @@ export const OrdersPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<OrderStatus | ''>('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | ''>('');
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [isLoading, setIsLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(null);
@@ -48,7 +50,7 @@ export const OrdersPage: React.FC = () => {
         outcome,
         status: statusFilter,
         paymentMethod,
-        q: search,
+        q: debouncedSearch,
       });
       setOrders(data);
     } catch (loadError) {
@@ -59,7 +61,7 @@ export const OrdersPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [token, outcome, statusFilter, paymentMethod, search]);
+  }, [token, outcome, statusFilter, paymentMethod, debouncedSearch]);
 
   useEffect(() => {
     loadOrders();
@@ -249,7 +251,13 @@ export const OrdersPage: React.FC = () => {
           </button>
         </SearchFilterBar>
 
-        <DataTable columns={columns} rows={orders} rowKey={r => r.id} />
+        <DataTable
+          columns={columns}
+          rows={orders}
+          rowKey={r => r.id}
+          isLoading={isLoading}
+          loadingMessage="Loading order telemetry..."
+        />
       </div>
     </AdminLayout>
   );

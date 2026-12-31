@@ -15,6 +15,7 @@ import { DistributionBars } from '../components/charts/DistributionBars';
 import { OrderOutcomeDonut } from '../components/charts/OrderOutcomeDonut';
 import { OrderTrendChart } from '../components/charts/OrderTrendChart';
 import { FeedbackBanner } from '../components/common/FeedbackBanner';
+import { DashboardSkeleton, SyncProgressBar } from '../components/common/Loader';
 import { StatCard } from '../components/common/StatCard';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { AdminLayout } from '../components/layout/AdminLayout';
@@ -61,8 +62,12 @@ export const DashboardPage: React.FC = () => {
       isRefreshing={isLoading}>
       {error && <FeedbackBanner tone="error" message={error} />}
 
+      {isLoading && metrics && (
+        <SyncProgressBar label="Syncing live platform telemetry..." />
+      )}
+
       {isLoading && !metrics ? (
-        <div className="empty-state">Loading Advayy Command analytics...</div>
+        <DashboardSkeleton />
       ) : metrics ? (
         <div className="dashboard-stack">
           <section className="kpi-grid">
@@ -134,15 +139,6 @@ export const DashboardPage: React.FC = () => {
               tone={metrics.openComplaints > 0 ? 'danger' : 'success'}
               icon={<Megaphone size={18} />}
             />
-            <DistributionBars
-              title="Hourly Shift Packages"
-              subtitle="1h vs 2h vs 3h+ bulk delivery bookings"
-              tone="accent"
-              entries={Object.entries(metrics.bookingDurationBreakdown ?? {}).map(([label, value]) => ({
-                label,
-                value,
-              }))}
-            />
           </section>
 
           <section className="grid-2">
@@ -152,18 +148,9 @@ export const DashboardPage: React.FC = () => {
               pending={metrics.pendingOrders}
               failed={metrics.failedOrders}
             />
-            <DistributionBars
-              title="Hourly Shift Packages"
-              subtitle="1h vs 2h vs 3h+ bulk delivery bookings"
-              tone="accent"
-              entries={Object.entries(metrics.bookingDurationBreakdown ?? {}).map(([label, value]) => ({
-                label,
-                value,
-              }))}
-            />
           </section>
 
-          <section className="grid-3">
+          <section className="grid-2">
             <DistributionBars
               title="Order Status Pipeline"
               subtitle="Live distribution across fulfillment states"
@@ -295,15 +282,6 @@ export const DashboardPage: React.FC = () => {
                 </div>
               )}
             </div>
-            <DistributionBars
-              title="Hourly Shift Packages"
-              subtitle="1h vs 2h vs 3h+ bulk delivery bookings"
-              tone="accent"
-              entries={Object.entries(metrics.bookingDurationBreakdown ?? {}).map(([label, value]) => ({
-                label,
-                value,
-              }))}
-            />
           </section>
 
           <section className="panel">
@@ -346,15 +324,6 @@ export const DashboardPage: React.FC = () => {
                 </table>
               </div>
             )}
-            <DistributionBars
-              title="Hourly Shift Packages"
-              subtitle="1h vs 2h vs 3h+ bulk delivery bookings"
-              tone="accent"
-              entries={Object.entries(metrics.bookingDurationBreakdown ?? {}).map(([label, value]) => ({
-                label,
-                value,
-              }))}
-            />
           </section>
         </div>
       ) : null}

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FeedbackBanner } from '../components/common/FeedbackBanner';
+import { CardsSkeleton, SyncProgressBar } from '../components/common/Loader';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { AdminLayout } from '../components/layout/AdminLayout';
 import { useAuth } from '../contexts/AuthContext';
@@ -142,7 +143,13 @@ export const ComplaintsPage: React.FC = () => {
           </div>
         </div>
 
-        {complaints.length === 0 ? (
+        {isLoading && complaints.length > 0 && (
+          <SyncProgressBar label="Refreshing complaint tickets..." />
+        )}
+
+        {isLoading && complaints.length === 0 ? (
+          <CardsSkeleton count={4} message="Loading complaint tickets..." />
+        ) : complaints.length === 0 ? (
           <div className="empty-state">No complaint tickets match your filters.</div>
         ) : (
           <div className="ticket-grid">

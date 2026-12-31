@@ -6,6 +6,7 @@ import { SearchFilterBar } from '../components/common/SearchFilterBar';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { AdminLayout } from '../components/layout/AdminLayout';
 import { useAuth } from '../contexts/AuthContext';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { AdminService } from '../services/adminService';
 import type { AdminProductItem } from '../types';
 import { formatCurrency } from '../utils/formatters';
@@ -23,6 +24,7 @@ export const ProductsPage: React.FC = () => {
   const [products, setProducts] = useState<AdminProductItem[]>([]);
   const [filter, setFilter] = useState('ALL');
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [isLoading, setIsLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(null);
@@ -33,7 +35,10 @@ export const ProductsPage: React.FC = () => {
     }
     setIsLoading(true);
     try {
-      const data = await AdminService.getProducts(token, { filter, q: search });
+      const data = await AdminService.getProducts(token, {
+        filter,
+        q: debouncedSearch,
+      });
       setProducts(data);
     } catch (err) {
       setFeedback({
@@ -43,7 +48,7 @@ export const ProductsPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [token, filter, search]);
+  }, [token, filter, debouncedSearch]);
 
   useEffect(() => {
     loadProducts();
@@ -210,7 +215,13 @@ export const ProductsPage: React.FC = () => {
           </div>
         </SearchFilterBar>
 
-        <DataTable columns={columns} rows={products} rowKey={r => r.id} />
+        <DataTable
+          columns={columns}
+          rows={products}
+          rowKey={r => r.id}
+          isLoading={isLoading}
+          loadingMessage="Loading product catalog..."
+        />
       </div>
     </AdminLayout>
   );

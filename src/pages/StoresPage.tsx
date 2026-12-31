@@ -6,6 +6,7 @@ import { SearchFilterBar } from '../components/common/SearchFilterBar';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { AdminLayout } from '../components/layout/AdminLayout';
 import { useAuth } from '../contexts/AuthContext';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { AdminService } from '../services/adminService';
 import type { AdminStoreItem } from '../types';
 import { formatCurrency } from '../utils/formatters';
@@ -14,6 +15,7 @@ export const StoresPage: React.FC = () => {
   const { token } = useAuth();
   const [stores, setStores] = useState<AdminStoreItem[]>([]);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [isLoading, setIsLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(null);
@@ -24,7 +26,7 @@ export const StoresPage: React.FC = () => {
     }
     setIsLoading(true);
     try {
-      const data = await AdminService.getStores(token, search);
+      const data = await AdminService.getStores(token, debouncedSearch);
       setStores(data);
     } catch (err) {
       setFeedback({
@@ -34,7 +36,7 @@ export const StoresPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [token, search]);
+  }, [token, debouncedSearch]);
 
   useEffect(() => {
     loadStores();
@@ -181,7 +183,13 @@ export const StoresPage: React.FC = () => {
           onSearchChange={setSearch}
           placeholder="Search store name or city..."
         />
-        <DataTable columns={columns} rows={stores} rowKey={r => r.id} />
+        <DataTable
+          columns={columns}
+          rows={stores}
+          rowKey={r => r.id}
+          isLoading={isLoading}
+          loadingMessage="Loading stores directory..."
+        />
       </div>
     </AdminLayout>
   );

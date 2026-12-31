@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { ThemeToggle } from '../common/ThemeToggle';
 
 interface Props {
   title: string;
@@ -56,7 +57,6 @@ export const AdminLayout: React.FC<Props> = ({
           </div>
           <div>
             <div className="brand__name">Advayy Command</div>
-            <div className="brand__sub">Platform Control OS</div>
           </div>
         </div>
 
@@ -105,16 +105,19 @@ export const AdminLayout: React.FC<Props> = ({
             <h1>{title}</h1>
             {subtitle && <p className="muted">{subtitle}</p>}
           </div>
-          {onRefresh && (
-            <button
-              type="button"
-              onClick={onRefresh}
-              disabled={isRefreshing}
-              className="btn btn--outline">
-              <RefreshCw size={15} className={isRefreshing ? 'spin' : undefined} />
-              <span>{isRefreshing ? 'Syncing...' : 'Refresh Data'}</span>
-            </button>
-          )}
+          <div className="topbar__actions">
+            <ThemeToggle />
+            {onRefresh && (
+              <button
+                type="button"
+                onClick={onRefresh}
+                disabled={isRefreshing}
+                className="btn btn--outline">
+                <RefreshCw size={15} className={isRefreshing ? 'spin' : undefined} />
+                <span>{isRefreshing ? 'Syncing...' : 'Refresh Data'}</span>
+              </button>
+            )}
+          </div>
         </header>
 
         <div className="page-body">{children}</div>

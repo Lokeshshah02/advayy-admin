@@ -6,6 +6,7 @@ import { SearchFilterBar } from '../components/common/SearchFilterBar';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { AdminLayout } from '../components/layout/AdminLayout';
 import { useAuth } from '../contexts/AuthContext';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { AdminService } from '../services/adminService';
 import type { AdminUserItem, UserRole } from '../types';
 import { formatDateTime } from '../utils/formatters';
@@ -17,6 +18,7 @@ export const UsersPage: React.FC = () => {
   const [users, setUsers] = useState<AdminUserItem[]>([]);
   const [roleFilter, setRoleFilter] = useState<UserRole | ''>('');
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [isLoading, setIsLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(null);
@@ -27,7 +29,7 @@ export const UsersPage: React.FC = () => {
     }
     setIsLoading(true);
     try {
-      const data = await AdminService.getUsers(token, roleFilter, search);
+      const data = await AdminService.getUsers(token, roleFilter, debouncedSearch);
       setUsers(data);
     } catch (err) {
       setFeedback({
@@ -37,7 +39,7 @@ export const UsersPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [token, roleFilter, search]);
+  }, [token, roleFilter, debouncedSearch]);
 
   useEffect(() => {
     loadUsers();
@@ -193,7 +195,13 @@ export const UsersPage: React.FC = () => {
           </select>
         </SearchFilterBar>
 
-        <DataTable columns={columns} rows={users} rowKey={r => r.id} />
+        <DataTable
+          columns={columns}
+          rows={users}
+          rowKey={r => r.id}
+          isLoading={isLoading}
+          loadingMessage="Loading users..."
+        />
       </div>
     </AdminLayout>
   );

@@ -5,6 +5,7 @@ import { SearchFilterBar } from '../components/common/SearchFilterBar';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { AdminLayout } from '../components/layout/AdminLayout';
 import { useAuth } from '../contexts/AuthContext';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { AdminService } from '../services/adminService';
 import type { DeletedProfileItem } from '../types';
 import { formatDateTime } from '../utils/formatters';
@@ -13,6 +14,7 @@ export const DeletedProfilesPage: React.FC = () => {
   const { token } = useAuth();
   const [profiles, setProfiles] = useState<DeletedProfileItem[]>([]);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,7 +25,7 @@ export const DeletedProfilesPage: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await AdminService.getDeletedProfiles(token, search);
+      const data = await AdminService.getDeletedProfiles(token, debouncedSearch);
       setProfiles(data);
     } catch (err) {
       setError(
@@ -32,7 +34,7 @@ export const DeletedProfilesPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [token, search]);
+  }, [token, debouncedSearch]);
 
   useEffect(() => {
     loadProfiles();
@@ -105,6 +107,8 @@ export const DeletedProfilesPage: React.FC = () => {
           columns={columns}
           rows={profiles}
           rowKey={r => r.id}
+          isLoading={isLoading}
+          loadingMessage="Loading deleted profile records..."
           emptyMessage="No deleted profiles have been recorded yet."
         />
       </div>

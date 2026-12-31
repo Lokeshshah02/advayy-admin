@@ -32,7 +32,7 @@ export const OrderOutcomeDonut: React.FC<Props> = ({
       </div>
 
       <div className="donut-layout">
-        <div className="donut-ring" style={{ background: completed + pending + failed === 0 ? '#232838' : gradient }}>
+        <div className="donut-ring" style={{ background: completed + pending + failed === 0 ? 'var(--donut-empty)' : gradient }}>
           <div className="donut-hole">
             <strong>{completed + pending + failed}</strong>
             <span>Total</span>

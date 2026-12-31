@@ -121,7 +121,13 @@ export const DeliveriesPage: React.FC = () => {
           </div>
         </div>
 
-        <DataTable columns={columns} rows={deliveries} rowKey={r => r.id} />
+        <DataTable
+          columns={columns}
+          rows={deliveries}
+          rowKey={r => r.id}
+          isLoading={isLoading}
+          loadingMessage="Loading delivery trips..."
+        />
       </div>
     </AdminLayout>
   );

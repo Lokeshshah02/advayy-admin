@@ -7,6 +7,7 @@ import { StatCard } from '../components/common/StatCard';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { AdminLayout } from '../components/layout/AdminLayout';
 import { useAuth } from '../contexts/AuthContext';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { AdminService } from '../services/adminService';
 import type { AdminRiderBookingItem, RiderBookingStatus } from '../types';
 import { exportRowsToCsv } from '../utils/csvExport';
@@ -25,6 +26,7 @@ export const RiderBookingsPage: React.FC = () => {
   const [bookings, setBookings] = useState<AdminRiderBookingItem[]>([]);
   const [statusFilter, setStatusFilter] = useState<RiderBookingStatus | ''>('');
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [isLoading, setIsLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(null);
@@ -35,7 +37,11 @@ export const RiderBookingsPage: React.FC = () => {
     }
     setIsLoading(true);
     try {
-      const data = await AdminService.getRiderBookings(token, statusFilter, search);
+      const data = await AdminService.getRiderBookings(
+        token,
+        statusFilter,
+        debouncedSearch,
+      );
       setBookings(data);
     } catch (err) {
       setFeedback({
@@ -45,7 +51,7 @@ export const RiderBookingsPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [token, statusFilter, search]);
+  }, [token, statusFilter, debouncedSearch]);
 
   useEffect(() => {
     loadBookings();
@@ -264,7 +270,13 @@ export const RiderBookingsPage: React.FC = () => {
           </button>
         </SearchFilterBar>
 
-        <DataTable columns={columns} rows={bookings} rowKey={r => r.id} />
+        <DataTable
+          columns={columns}
+          rows={bookings}
+          rowKey={r => r.id}
+          isLoading={isLoading}
+          loadingMessage="Loading hourly rider shifts..."
+        />
       </div>
     </AdminLayout>
   );

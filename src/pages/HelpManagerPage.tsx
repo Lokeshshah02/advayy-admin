@@ -1,6 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { FeedbackBanner } from '../components/common/FeedbackBanner';
+import {
+  CardsSkeleton,
+  InlineLoader,
+  SyncProgressBar,
+} from '../components/common/Loader';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { AdminLayout } from '../components/layout/AdminLayout';
 import { useAuth } from '../contexts/AuthContext';
@@ -245,7 +250,9 @@ export const HelpManagerPage: React.FC = () => {
           <p className="muted">
             Per product scope, a live conversational bot is deferred in favor of fast role shortcuts &amp; structured complaint tickets.
           </p>
-          {roadmap && (
+          {isLoading && !roadmap ? (
+            <InlineLoader label="Loading chatbot roadmap..." />
+          ) : roadmap ? (
             <div className="roadmap-box">
               <div className="roadmap-meta">
                 <StatusBadge value="PLANNED" tone="accent" />
@@ -260,12 +267,20 @@ export const HelpManagerPage: React.FC = () => {
                 ))}
               </ul>
             </div>
-          )}
+          ) : null}
         </div>
       </div>
 
       <div className="panel">
         <h3>Published Role Guides &amp; Shortcuts ({guides.length})</h3>
+        {isLoading && guides.length > 0 && (
+          <SyncProgressBar label="Refreshing published role guides..." />
+        )}
+        {isLoading && guides.length === 0 ? (
+          <CardsSkeleton count={3} message="Loading help guides and shortcuts..." />
+        ) : guides.length === 0 ? (
+          <div className="empty-state">No help guides or shortcuts published yet.</div>
+        ) : (
         <div className="ticket-grid">
           {guides.map(guide => (
             <div key={guide.id} className="ticket-card">
@@ -299,6 +314,7 @@ export const HelpManagerPage: React.FC = () => {
             </div>
           ))}
         </div>
+        )}
       </div>
     </AdminLayout>
   );

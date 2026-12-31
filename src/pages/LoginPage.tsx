@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Activity, Lock } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { FeedbackBanner } from '../components/common/FeedbackBanner';
+import { ThemeToggle } from '../components/common/ThemeToggle';
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
@@ -35,14 +36,17 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="login-screen">
       <div className="login-card">
-        <div className="login-brand">
-          <div className="brand__badge">
-            <Activity size={22} />
+        <div className="login-card__top">
+          <div className="login-brand">
+            <div className="brand__badge">
+              <Activity size={22} />
+            </div>
+            <div>
+              <h1>Advayy Command</h1>
+              <p className="muted">Admin Analytics &amp; Control Center</p>
+            </div>
           </div>
-          <div>
-            <h1>Advayy Command</h1>
-            <p className="muted">Admin Analytics &amp; Control Center</p>
-          </div>
+          <ThemeToggle compact />
         </div>
 
         {error && <FeedbackBanner tone="error" message={error} />}

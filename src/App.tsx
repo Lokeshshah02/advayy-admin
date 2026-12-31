@@ -1,6 +1,8 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { InlineLoader } from './components/common/Loader';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { ComplaintsPage } from './pages/ComplaintsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DeletedProfilesPage } from './pages/DeletedProfilesPage';
@@ -17,7 +19,12 @@ const AppRoutes: React.FC = () => {
   const { session, isHydrating } = useAuth();
 
   if (isHydrating) {
-    return <div className="empty-state">Restoring Advayy Command session...</div>;
+    return (
+      <InlineLoader
+        fullScreen
+        label="Restoring Advayy Command session..."
+      />
+    );
   }
 
   if (!session) {
@@ -42,11 +49,13 @@ const AppRoutes: React.FC = () => {
 };
 
 export const App: React.FC = () => (
-  <AuthProvider>
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
-  </AuthProvider>
+  <ThemeProvider>
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
+  </ThemeProvider>
 );
 
 export default App;

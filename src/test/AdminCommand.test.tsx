@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ThemeProvider } from '../contexts/ThemeContext';
 import { DashboardPage } from '../pages/DashboardPage';
 import { OrdersPage } from '../pages/OrdersPage';
 import { HelpManagerPage } from '../pages/HelpManagerPage';
@@ -47,6 +48,8 @@ vi.mock('../services/helpService', () => ({
 describe('Advayy Command formatters & pages', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
   });
 
   it('formats currency and percentages accurately', () => {
@@ -109,16 +112,68 @@ describe('Advayy Command formatters & pages', () => {
     });
 
     render(
-      <MemoryRouter>
-        <DashboardPage />
-      </MemoryRouter>,
+      <ThemeProvider>
+        <MemoryRouter>
+          <DashboardPage />
+        </MemoryRouter>
+      </ThemeProvider>,
     );
+
+    expect(
+      screen.getByText('Loading Advayy Command analytics...'),
+    ).toBeInTheDocument();
 
     await waitFor(() =>
       expect(screen.getByText('₹11,200')).toBeInTheDocument(),
     );
     expect(screen.getByText('Order Failures')).toBeInTheDocument();
     expect(screen.getByText('Archived self-deletes & admin removals')).toBeInTheDocument();
+    expect(screen.queryByText(/Platform Control OS/i)).not.toBeInTheDocument();
+    expect(screen.getAllByText('Hourly Shift Packages')).toHaveLength(1);
+  });
+
+  it('toggles between dark and light theme modes', async () => {
+    getOrdersMock.mockResolvedValue([]);
+
+    render(
+      <ThemeProvider>
+        <MemoryRouter>
+          <OrdersPage />
+        </MemoryRouter>
+      </ThemeProvider>,
+    );
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    const toggle = screen.getByRole('button', { name: /Switch to Light Mode/i });
+    fireEvent.click(toggle);
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(
+      screen.getByRole('button', { name: /Switch to Dark Mode/i }),
+    ).toBeInTheDocument();
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('No records match the selected filters.'),
+      ).toBeInTheDocument(),
+    );
+  });
+
+  it('shows loader state on OrdersPage instead of flashing empty state while fetching', async () => {
+    getOrdersMock.mockReturnValue(new Promise(() => {}));
+
+    render(
+      <ThemeProvider>
+        <MemoryRouter>
+          <OrdersPage />
+        </MemoryRouter>
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText('Loading order telemetry...')).toBeInTheDocument();
+    expect(
+      screen.queryByText('No records match the selected filters.'),
+    ).not.toBeInTheDocument();
   });
 
   it('filters orders by outcome buckets and renders OrdersPage', async () => {
