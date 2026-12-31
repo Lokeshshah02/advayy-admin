@@ -15,7 +15,6 @@ import {
   UserMinus,
   Users,
 } from 'lucide-react';
-import { API_BASE_URL } from '../../config/api';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface Props {
@@ -80,9 +79,9 @@ export const AdminLayout: React.FC<Props> = ({
         </nav>
 
         <div className="sidebar__footer">
-          <div className="endpoint-pill" title={API_BASE_URL}>
+          <div className="endpoint-pill">
             <span className="dot dot--live" />
-            <span>{API_BASE_URL.replace(/^https?:\/\//, '')}</span>
+            <span>Production API Connected</span>
           </div>
           <div className="admin-profile">
             <div>

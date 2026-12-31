@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Activity, Lock } from 'lucide-react';
-import { API_BASE_URL } from '../config/api';
 import { useAuth } from '../contexts/AuthContext';
 import { FeedbackBanner } from '../components/common/FeedbackBanner';
 
@@ -44,11 +43,6 @@ export const LoginPage: React.FC = () => {
             <h1>Advayy Command</h1>
             <p className="muted">Admin Analytics &amp; Control Center</p>
           </div>
-        </div>
-
-        <div className="endpoint-pill endpoint-pill--full">
-          <span className="dot dot--live" />
-          <span>Backend: {API_BASE_URL}</span>
         </div>
 
         {error && <FeedbackBanner tone="error" message={error} />}
