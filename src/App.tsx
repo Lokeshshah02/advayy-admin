@@ -1,0 +1,50 @@
+import React from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ComplaintsPage } from './pages/ComplaintsPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { DeletedProfilesPage } from './pages/DeletedProfilesPage';
+import { DeliveriesPage } from './pages/DeliveriesPage';
+import { HelpManagerPage } from './pages/HelpManagerPage';
+import { LoginPage } from './pages/LoginPage';
+import { OrdersPage } from './pages/OrdersPage';
+import { ProductsPage } from './pages/ProductsPage';
+import { StoresPage } from './pages/StoresPage';
+import { UsersPage } from './pages/UsersPage';
+
+const AppRoutes: React.FC = () => {
+  const { session, isHydrating } = useAuth();
+
+  if (isHydrating) {
+    return <div className="empty-state">Restoring Advayy Command session...</div>;
+  }
+
+  if (!session) {
+    return <LoginPage />;
+  }
+
+  return (
+    <Routes>
+      <Route path="/" element={<DashboardPage />} />
+      <Route path="/orders" element={<OrdersPage />} />
+      <Route path="/users" element={<UsersPage />} />
+      <Route path="/deleted-profiles" element={<DeletedProfilesPage />} />
+      <Route path="/stores" element={<StoresPage />} />
+      <Route path="/products" element={<ProductsPage />} />
+      <Route path="/deliveries" element={<DeliveriesPage />} />
+      <Route path="/complaints" element={<ComplaintsPage />} />
+      <Route path="/help-shortcuts" element={<HelpManagerPage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+};
+
+export const App: React.FC = () => (
+  <AuthProvider>
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
+  </AuthProvider>
+);
+
+export default App;

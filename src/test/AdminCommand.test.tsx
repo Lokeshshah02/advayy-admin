@@ -1,0 +1,191 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { DashboardPage } from '../pages/DashboardPage';
+import { OrdersPage } from '../pages/OrdersPage';
+import { HelpManagerPage } from '../pages/HelpManagerPage';
+import { formatCurrency, formatPercent } from '../utils/formatters';
+
+vi.mock('../contexts/AuthContext', () => ({
+  useAuth: () => ({
+    token: 'admin-jwt',
+    session: {
+      id: 'adm-1',
+      name: 'Advayy Admin',
+      email: 'admin@advayy.com',
+      role: 'ADMIN',
+      token: 'admin-jwt',
+    },
+    logout: vi.fn(),
+  }),
+}));
+
+const getDashboardMetricsMock = vi.fn();
+const getOrdersMock = vi.fn();
+const getAllGuidesMock = vi.fn();
+const getChatbotRoadmapMock = vi.fn();
+const addHelpShortcutMock = vi.fn();
+
+vi.mock('../services/adminService', () => ({
+  AdminService: {
+    getDashboardMetrics: (...args: unknown[]) => getDashboardMetricsMock(...args),
+    getOrders: (...args: unknown[]) => getOrdersMock(...args),
+    updateOrderStatus: vi.fn(),
+  },
+}));
+
+vi.mock('../services/helpService', () => ({
+  HelpService: {
+    getAllGuides: (...args: unknown[]) => getAllGuidesMock(...args),
+    getChatbotRoadmap: (...args: unknown[]) => getChatbotRoadmapMock(...args),
+    addHelpShortcut: (...args: unknown[]) => addHelpShortcutMock(...args),
+    updateHelpGuide: vi.fn(),
+    deleteHelpGuide: vi.fn(),
+  },
+}));
+
+describe('Advayy Command formatters & pages', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('formats currency and percentages accurately', () => {
+    expect(formatCurrency(1250)).toBe('₹1,250');
+    expect(formatPercent(83.33)).toBe('83.3%');
+  });
+
+  it('renders platform metrics, order failure/success/pending counts, and alerts on DashboardPage', async () => {
+    getDashboardMetricsMock.mockResolvedValue({
+      totalUsers: 24,
+      customerCount: 18,
+      storeManagerCount: 4,
+      deliveryPartnerCount: 2,
+      adminCount: 1,
+      deletedProfilesCount: 2,
+      totalStores: 4,
+      openStores: 3,
+      pausedStores: 1,
+      totalProducts: 55,
+      availableProducts: 50,
+      lowStockProducts: 3,
+      outOfStockProducts: 2,
+      discountedProducts: 6,
+      totalOrders: 30,
+      pendingOrders: 4,
+      completedOrders: 23,
+      failedOrders: 3,
+      selfPickupOrders: 10,
+      deliveryOrders: 20,
+      grossGmv: 14500,
+      completedRevenue: 11200,
+      failedOrderValue: 950,
+      averageOrderValue: 483.33,
+      totalDeliveryFees: 600,
+      completionRatePercent: 76.7,
+      failureRatePercent: 10,
+      totalDeliveries: 20,
+      completedDeliveries: 18,
+      rejectedDeliveries: 1,
+      openComplaints: 2,
+      inReviewComplaints: 1,
+      resolvedComplaints: 5,
+      ordersByStatus: { DELIVERED: 23, CANCELLED: 3, PLACED: 4 },
+      paymentMethodBreakdown: { UPI: 15, COD: 12, CARD: 3 },
+      paymentStatusBreakdown: { PAID: 20, PENDING: 7, REFUNDED: 3 },
+      dailyTrend: [],
+      topStores: [],
+      lowStockAlerts: [],
+      categoryInsights: [],
+      driverPerformance: [],
+    });
+
+    render(
+      <MemoryRouter>
+        <DashboardPage />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() =>
+      expect(screen.getByText('₹11,200')).toBeInTheDocument(),
+    );
+    expect(screen.getByText('Order Failures')).toBeInTheDocument();
+    expect(screen.getByText('Archived self-deletes & admin removals')).toBeInTheDocument();
+  });
+
+  it('filters orders by outcome buckets and renders OrdersPage', async () => {
+    getOrdersMock.mockResolvedValue([
+      {
+        id: '67f123456789abcdef',
+        storeName: 'Advayy Daily Mart',
+        customerName: 'Lokesh',
+        total: 350,
+        status: 'CANCELLED',
+        outcomeCategory: 'FAILURE',
+        paymentMethod: 'COD',
+        paymentStatus: 'PENDING',
+        selfPickup: false,
+      },
+    ]);
+
+    render(
+      <MemoryRouter>
+        <OrdersPage />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() =>
+      expect(screen.getByText('Advayy Daily Mart')).toBeInTheDocument(),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'FAILURE' }));
+    await waitFor(() =>
+      expect(getOrdersMock).toHaveBeenLastCalledWith('admin-jwt', {
+        outcome: 'FAILURE',
+        status: '',
+        paymentMethod: '',
+        q: '',
+      }),
+    );
+  });
+
+  it('publishes new help shortcut instructions from HelpManagerPage', async () => {
+    getAllGuidesMock.mockResolvedValue([]);
+    getChatbotRoadmapMock.mockResolvedValue({
+      role: 'ADMIN',
+      shortcuts: [],
+      instructions: [],
+      chatbotRoadmap: {
+        enabled: false,
+        status: 'PLANNED',
+        estimatedTotalEffort: '8-11 days',
+        phases: [],
+      },
+    });
+    addHelpShortcutMock.mockResolvedValue({ id: 'h-new' });
+
+    render(
+      <MemoryRouter>
+        <HelpManagerPage />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: /Add Help Shortcut Instruction/i }),
+      ).toBeInTheDocument(),
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('Track Delivery PIN'), {
+      target: { value: 'Pickup Code Help' },
+    });
+    fireEvent.change(
+      screen.getByPlaceholderText('One-sentence guidance shown to users'),
+      { target: { value: 'Open My Orders to view your 4-digit code.' } },
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: /Add Help Shortcut Instruction/i }),
+    );
+
+    await waitFor(() => expect(addHelpShortcutMock).toHaveBeenCalled());
+  });
+});
