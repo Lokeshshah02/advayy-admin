@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   Activity,
   Bike,
   Clock,
+  Command,
   HelpCircle,
   LayoutDashboard,
   LogOut,
@@ -12,10 +13,12 @@ import {
   RefreshCw,
   ShoppingBag,
   Store,
+  Ticket,
   UserMinus,
   Users,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { CommandPaletteModal } from '../common/CommandPaletteModal';
 import { ThemeToggle } from '../common/ThemeToggle';
 
 interface Props {
@@ -36,6 +39,7 @@ const NAV_ITEMS = [
   { to: '/deliveries', label: 'Delivery Fleet', icon: Bike },
   { to: '/rider-bookings', label: 'Hourly Shifts (₹200/hr)', icon: Clock },
   { to: '/complaints', label: 'Complaints Desk', icon: Megaphone },
+  { to: '/coupons-audit', label: 'Coupons & Audit Log', icon: Ticket },
   { to: '/help-shortcuts', label: 'Help & Shortcuts', icon: HelpCircle },
 ];
 
@@ -47,6 +51,20 @@ export const AdminLayout: React.FC<Props> = ({
   children,
 }) => {
   const { session, logout } = useAuth();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen(prev => !prev);
+      } else if (event.key === 'Escape') {
+        setPaletteOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   return (
     <div className="shell">
@@ -106,6 +124,14 @@ export const AdminLayout: React.FC<Props> = ({
             {subtitle && <p className="muted">{subtitle}</p>}
           </div>
           <div className="topbar__actions">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="btn btn--outline"
+              aria-label="Open Quick Jump (Ctrl+K)">
+              <Command size={14} />
+              <span>Quick Jump</span>
+            </button>
             <ThemeToggle />
             {onRefresh && (
               <button
@@ -122,6 +148,12 @@ export const AdminLayout: React.FC<Props> = ({
 
         <div className="page-body">{children}</div>
       </main>
+
+      <CommandPaletteModal
+        isOpen={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        items={NAV_ITEMS.map(({ to, label }) => ({ to, label }))}
+      />
     </div>
   );
 };

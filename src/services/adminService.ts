@@ -1,5 +1,6 @@
 import { apiRequest } from '../api/client';
 import type {
+  AdminAuditLogItem,
   AdminDashboardMetrics,
   AdminDeliveryItem,
   AdminOrderItem,
@@ -12,6 +13,7 @@ import type {
   OrderOutcomeCategory,
   OrderStatus,
   PaymentMethod,
+  PromoCouponItem,
   RiderBookingStatus,
   UserRole,
 } from '../types';
@@ -97,13 +99,41 @@ export const AdminService = {
   updateStoreStatus: (
     token: string,
     storeId: string,
-    body: { open?: boolean; pauseMinutes?: number },
+    body: { open?: boolean; pauseMinutes?: number; verified?: boolean },
   ) =>
     apiRequest(`/api/admin/stores/${encodeURIComponent(storeId)}/status`, {
       method: 'PATCH',
       token,
       body,
     }),
+
+  getAuditLogs: (token: string): Promise<AdminAuditLogItem[]> =>
+    apiRequest<AdminAuditLogItem[]>('/api/admin/audit-logs', { token }),
+
+  getCoupons: (token: string): Promise<PromoCouponItem[]> =>
+    apiRequest<PromoCouponItem[]>('/api/coupons', { token }),
+
+  createCoupon: (
+    token: string,
+    payload: {
+      code: string;
+      storeId?: string;
+      discountType: 'FLAT' | 'PERCENT';
+      discountValue: number;
+      minOrderAmount?: number;
+    },
+  ): Promise<PromoCouponItem> =>
+    apiRequest<PromoCouponItem>('/api/coupons', {
+      method: 'POST',
+      token,
+      body: payload,
+    }),
+
+  toggleCoupon: (token: string, couponId: string): Promise<PromoCouponItem> =>
+    apiRequest<PromoCouponItem>(
+      `/api/coupons/${encodeURIComponent(couponId)}/toggle`,
+      { method: 'PATCH', token },
+    ),
 
   deleteStore: (token: string, storeId: string) =>
     apiRequest(`/api/admin/stores/${encodeURIComponent(storeId)}`, {

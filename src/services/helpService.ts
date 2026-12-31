@@ -66,6 +66,7 @@ export const HelpService = {
       status?: ComplaintStatus;
       priority?: ComplaintPriority;
       adminNote?: string;
+      creditAmount?: number;
     },
   ): Promise<HelpComplaint> =>
     apiRequest<HelpComplaint>(`/api/admin/complaints/${encodeURIComponent(id)}`, {

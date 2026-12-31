@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, Eye } from 'lucide-react';
 import { DataTable, type TableColumn } from '../components/common/DataTable';
+import { DetailDrawer } from '../components/common/DetailDrawer';
 import { FeedbackBanner } from '../components/common/FeedbackBanner';
 import { SearchFilterBar } from '../components/common/SearchFilterBar';
 import { StatCard } from '../components/common/StatCard';
@@ -38,6 +39,7 @@ export const OrdersPage: React.FC = () => {
   const debouncedSearch = useDebouncedValue(search);
   const [isLoading, setIsLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<AdminOrderItem | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(null);
 
   const loadOrders = useCallback(async () => {
@@ -152,21 +154,31 @@ export const OrdersPage: React.FC = () => {
     },
     {
       key: 'actions',
-      header: 'Override Status',
+      header: 'Controls',
       align: 'right',
       render: row => (
-        <select
-          aria-label={`Status for order ${row.id}`}
-          value={row.status}
-          disabled={busyId === row.id}
-          onChange={e => handleStatusChange(row.id, e.target.value as OrderStatus)}
-          className="select select--compact">
-          {ORDER_STATUSES.map(st => (
-            <option key={st} value={st}>
-              {st}
-            </option>
-          ))}
-        </select>
+        <div className="action-row">
+          <button
+            type="button"
+            onClick={() => setSelectedOrder(row)}
+            className="btn btn--outline btn--sm"
+            aria-label={`Inspect order ${row.id}`}>
+            <Eye size={14} />
+            <span>Inspect</span>
+          </button>
+          <select
+            aria-label={`Status for order ${row.id}`}
+            value={row.status}
+            disabled={busyId === row.id}
+            onChange={e => handleStatusChange(row.id, e.target.value as OrderStatus)}
+            className="select select--compact">
+            {ORDER_STATUSES.map(st => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
+        </div>
       ),
     },
   ];
@@ -259,6 +271,77 @@ export const OrdersPage: React.FC = () => {
           loadingMessage="Loading order telemetry..."
         />
       </div>
+
+      <DetailDrawer
+        isOpen={Boolean(selectedOrder)}
+        title={`Order ${selectedOrder ? formatShortId(selectedOrder.id) : ''}`}
+        subtitle={selectedOrder?.storeName || 'Order details'}
+        onClose={() => setSelectedOrder(null)}>
+        {selectedOrder && (
+          <div className="drawer-stack">
+            <div className="badge-stack">
+              <StatusBadge value={selectedOrder.outcomeCategory} />
+              <StatusBadge value={selectedOrder.status} />
+            </div>
+            <div className="drawer-kv">
+              <span>Customer</span>
+              <strong>{selectedOrder.customerName || 'Unknown'}</strong>
+            </div>
+            <div className="drawer-kv">
+              <span>Fulfillment</span>
+              <strong>{selectedOrder.selfPickup ? 'Self-Pickup' : 'Delivery'}</strong>
+            </div>
+            <div className="drawer-kv">
+              <span>Delivery Slot</span>
+              <strong>{selectedOrder.deliverySlot || 'INSTANT'}</strong>
+            </div>
+            <div className="drawer-kv">
+              <span>If Out of Stock</span>
+              <strong>{selectedOrder.substitutionPreference || 'REMOVE_UNAVAILABLE'}</strong>
+            </div>
+            {selectedOrder.substitutionNote && (
+              <FeedbackBanner tone="info" message={selectedOrder.substitutionNote} />
+            )}
+            <div className="drawer-section">
+              <h4>Line Items</h4>
+              {(selectedOrder.items ?? []).map((item, idx) => (
+                <div key={idx} className="drawer-kv">
+                  <span>
+                    {item.quantity} × {item.productName}
+                  </span>
+                  <strong>{formatCurrency(item.price * item.quantity)}</strong>
+                </div>
+              ))}
+            </div>
+            <div className="drawer-section">
+              <div className="drawer-kv">
+                <span>Subtotal</span>
+                <strong>{formatCurrency(selectedOrder.subtotal ?? 0)}</strong>
+              </div>
+              <div className="drawer-kv">
+                <span>Delivery Fee</span>
+                <strong>{formatCurrency(selectedOrder.deliveryFee ?? 0)}</strong>
+              </div>
+              {(selectedOrder.discountAmount ?? 0) > 0 && (
+                <div className="drawer-kv">
+                  <span>Coupon ({selectedOrder.couponCode})</span>
+                  <strong>-{formatCurrency(selectedOrder.discountAmount ?? 0)}</strong>
+                </div>
+              )}
+              {(selectedOrder.walletAmountUsed ?? 0) > 0 && (
+                <div className="drawer-kv">
+                  <span>Wallet Credit</span>
+                  <strong>-{formatCurrency(selectedOrder.walletAmountUsed ?? 0)}</strong>
+                </div>
+              )}
+              <div className="drawer-kv">
+                <span>Total</span>
+                <strong>{formatCurrency(selectedOrder.total ?? 0)}</strong>
+              </div>
+            </div>
+          </div>
+        )}
+      </DetailDrawer>
     </AdminLayout>
   );
 };

@@ -27,6 +27,7 @@ export const ComplaintsPage: React.FC = () => {
   const [priorityFilter, setPriorityFilter] = useState<ComplaintPriority | ''>('');
   const [roleFilter, setRoleFilter] = useState<UserRole | ''>('');
   const [notesById, setNotesById] = useState<Record<string, string>>({});
+  const [creditById, setCreditById] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(null);
@@ -66,14 +67,21 @@ export const ComplaintsPage: React.FC = () => {
     }
     setBusyId(ticket.id);
     setFeedback(null);
+    const parsedCredit = Number(creditById[ticket.id] || '0');
+    const validCredit =
+      Number.isFinite(parsedCredit) && parsedCredit > 0 ? parsedCredit : undefined;
     try {
       await HelpService.updateComplaint(token, ticket.id, {
         status: nextStatus,
         adminNote: notesById[ticket.id] ?? ticket.adminNote,
+        ...(validCredit ? { creditAmount: validCredit } : {}),
       });
+      setCreditById(prev => ({ ...prev, [ticket.id]: '' }));
       setFeedback({
         tone: 'success',
-        message: `Ticket ${ticket.ticketNumber} updated to ${nextStatus}.`,
+        message: validCredit
+          ? `Ticket ${ticket.ticketNumber} updated to ${nextStatus} + ₹${validCredit} wallet credit issued.`
+          : `Ticket ${ticket.ticketNumber} updated to ${nextStatus}.`,
       });
       await loadComplaints();
     } catch (err) {
@@ -171,21 +179,39 @@ export const ComplaintsPage: React.FC = () => {
                 </p>
                 <p className="ticket-card__desc">{ticket.description}</p>
 
-                <label className="field">
-                  <span>Admin Resolution Note</span>
-                  <input
-                    type="text"
-                    value={notesById[ticket.id] ?? ticket.adminNote ?? ''}
-                    onChange={e =>
-                      setNotesById(prev => ({
-                        ...prev,
-                        [ticket.id]: e.target.value,
-                      }))
-                    }
-                    placeholder="Add response sent to user..."
-                    className="input"
-                  />
-                </label>
+                <div className="form-row-2">
+                  <label className="field">
+                    <span>Admin Resolution Note</span>
+                    <input
+                      type="text"
+                      value={notesById[ticket.id] ?? ticket.adminNote ?? ''}
+                      onChange={e =>
+                        setNotesById(prev => ({
+                          ...prev,
+                          [ticket.id]: e.target.value,
+                        }))
+                      }
+                      placeholder="Add response sent to user..."
+                      className="input"
+                    />
+                  </label>
+                  <label className="field">
+                    <span>Goodwill Wallet Credit (₹)</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={creditById[ticket.id] ?? ''}
+                      onChange={e =>
+                        setCreditById(prev => ({
+                          ...prev,
+                          [ticket.id]: e.target.value,
+                        }))
+                      }
+                      placeholder="Optional e.g. 50"
+                      className="input"
+                    />
+                  </label>
+                </div>
 
                 <div className="action-row">
                   {STATUS_OPTIONS.map(st => (

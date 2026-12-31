@@ -144,6 +144,7 @@ export interface AdminUserItem {
   address?: Address;
   ownedStoresCount: number;
   ordersCount: number;
+  walletBalance?: number;
   createdAt?: string;
 }
 
@@ -179,6 +180,12 @@ export interface AdminOrderItem {
   paymentStatus?: PaymentStatus;
   cancelledBy?: string;
   selfPickup: boolean;
+  deliverySlot?: string;
+  substitutionPreference?: string;
+  substitutionNote?: string;
+  couponCode?: string;
+  discountAmount?: number;
+  walletAmountUsed?: number;
   deliveryPartnerId?: string;
   deliveryPartnerName?: string;
   createdAt?: string;
@@ -198,6 +205,7 @@ export interface AdminStoreItem {
   totalReviews?: number;
   open: boolean;
   effectivelyOpen: boolean;
+  verified?: boolean;
   pausedUntil?: string;
   deliveryRadius?: number;
   productCount: number;
@@ -275,4 +283,27 @@ export interface AuthSession {
   email: string;
   phone?: string;
   role: UserRole;
+}
+
+export interface PromoCouponItem {
+  id: string;
+  code: string;
+  storeId?: string;
+  storeName?: string;
+  discountType: 'FLAT' | 'PERCENT';
+  discountValue: number;
+  minOrderAmount?: number;
+  active: boolean;
+  createdAt?: string;
+}
+
+export interface AdminAuditLogItem {
+  id: string;
+  actorId?: string;
+  actorEmail?: string;
+  action: string;
+  targetType?: string;
+  targetId?: string;
+  details?: string;
+  createdAt?: string;
 }

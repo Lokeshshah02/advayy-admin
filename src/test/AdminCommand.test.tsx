@@ -3,8 +3,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import { DashboardPage } from '../pages/DashboardPage';
-import { OrdersPage } from '../pages/OrdersPage';
 import { HelpManagerPage } from '../pages/HelpManagerPage';
+import { LoginPage } from '../pages/LoginPage';
+import { OrdersPage } from '../pages/OrdersPage';
 import { formatCurrency, formatPercent } from '../utils/formatters';
 
 vi.mock('../contexts/AuthContext', () => ({
@@ -251,5 +252,69 @@ describe('Advayy Command formatters & pages', () => {
     );
 
     await waitFor(() => expect(addHelpShortcutMock).toHaveBeenCalled());
+  });
+
+  it('toggles password visibility on LoginPage', () => {
+    render(
+      <ThemeProvider>
+        <LoginPage />
+      </ThemeProvider>,
+    );
+
+    const passwordInput = screen.getByPlaceholderText('••••••••') as HTMLInputElement;
+    expect(passwordInput.type).toBe('password');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(passwordInput.type).toBe('text');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(passwordInput.type).toBe('password');
+  });
+
+  it('opens Quick Jump command palette and Order inspect drawer', async () => {
+    getOrdersMock.mockResolvedValue([
+      {
+        id: '67f123456789abcdef',
+        storeName: 'Advayy Daily Mart',
+        customerName: 'Lokesh',
+        total: 310,
+        subtotal: 340,
+        deliveryFee: 0,
+        couponCode: 'FRESH30',
+        discountAmount: 30,
+        deliverySlot: 'MORNING_7_9',
+        status: 'PLACED',
+        outcomeCategory: 'PENDING',
+        paymentMethod: 'UPI',
+        paymentStatus: 'PAID',
+        selfPickup: true,
+        items: [{ productName: 'Milk', quantity: 2, price: 170 }],
+      },
+    ]);
+
+    render(
+      <ThemeProvider>
+        <MemoryRouter>
+          <OrdersPage />
+        </MemoryRouter>
+      </ThemeProvider>,
+    );
+
+    await waitFor(() =>
+      expect(screen.getByText('Advayy Daily Mart')).toBeInTheDocument(),
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Inspect order 67f123456789abcdef' }),
+    );
+    expect(screen.getByText('MORNING_7_9')).toBeInTheDocument();
+    expect(screen.getByText('Coupon (FRESH30)')).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Open Quick Jump (Ctrl+K)' }),
+    );
+    expect(
+      screen.getByRole('dialog', { name: 'Quick navigation command palette' }),
+    ).toBeInTheDocument();
   });
 });

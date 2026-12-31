@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Power, Trash2 } from 'lucide-react';
+import { CheckCircle2, Eye, Power, ShieldAlert, Trash2 } from 'lucide-react';
 import { DataTable, type TableColumn } from '../components/common/DataTable';
+import { DetailDrawer } from '../components/common/DetailDrawer';
 import { FeedbackBanner } from '../components/common/FeedbackBanner';
 import { SearchFilterBar } from '../components/common/SearchFilterBar';
 import { StatusBadge } from '../components/common/StatusBadge';
@@ -18,6 +19,7 @@ export const StoresPage: React.FC = () => {
   const debouncedSearch = useDebouncedValue(search);
   const [isLoading, setIsLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [selectedStore, setSelectedStore] = useState<AdminStoreItem | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(null);
 
   const loadStores = useCallback(async () => {
@@ -61,6 +63,32 @@ export const StoresPage: React.FC = () => {
       setFeedback({
         tone: 'error',
         message: err instanceof Error ? err.message : 'Unable to update store.',
+      });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleToggleVerified = async (store: AdminStoreItem) => {
+    if (!token) {
+      return;
+    }
+    const nextVerified = store.verified === false;
+    setBusyId(store.id);
+    setFeedback(null);
+    try {
+      await AdminService.updateStoreStatus(token, store.id, {
+        verified: nextVerified,
+      });
+      setFeedback({
+        tone: 'success',
+        message: `${store.name} marked ${nextVerified ? 'VERIFIED' : 'UNVERIFIED'}.`,
+      });
+      await loadStores();
+    } catch (err) {
+      setFeedback({
+        tone: 'error',
+        message: err instanceof Error ? err.message : 'Unable to update verification.',
       });
     } finally {
       setBusyId(null);
@@ -119,6 +147,7 @@ export const StoresPage: React.FC = () => {
       render: row => (
         <div className="badge-stack">
           <StatusBadge value={row.effectivelyOpen ? 'OPEN_STORE' : 'CLOSED'} />
+          <StatusBadge value={row.verified === false ? 'UNVERIFIED' : 'VERIFIED'} />
           <span className="muted small">★ {row.rating ?? '—'} ({row.totalReviews ?? 0})</span>
         </div>
       ),
@@ -142,6 +171,21 @@ export const StoresPage: React.FC = () => {
       align: 'right',
       render: row => (
         <div className="action-row">
+          <button
+            type="button"
+            onClick={() => setSelectedStore(row)}
+            className="btn btn--outline btn--sm"
+            aria-label={`Inspect store ${row.name}`}>
+            <Eye size={14} />
+          </button>
+          <button
+            type="button"
+            disabled={busyId === row.id}
+            onClick={() => handleToggleVerified(row)}
+            className="btn btn--outline btn--sm">
+            {row.verified === false ? <CheckCircle2 size={14} /> : <ShieldAlert size={14} />}
+            <span>{row.verified === false ? 'Verify' : 'Unverify'}</span>
+          </button>
           <button
             type="button"
             disabled={busyId === row.id}
@@ -191,6 +235,53 @@ export const StoresPage: React.FC = () => {
           loadingMessage="Loading stores directory..."
         />
       </div>
+
+      <DetailDrawer
+        isOpen={Boolean(selectedStore)}
+        title={selectedStore?.name || 'Store Details'}
+        subtitle={selectedStore?.managerEmail || selectedStore?.managerName}
+        onClose={() => setSelectedStore(null)}>
+        {selectedStore && (
+          <div className="drawer-stack">
+            <div className="badge-stack">
+              <StatusBadge value={selectedStore.effectivelyOpen ? 'OPEN_STORE' : 'CLOSED'} />
+              <StatusBadge
+                value={selectedStore.verified === false ? 'UNVERIFIED' : 'VERIFIED'}
+              />
+            </div>
+            <p className="ticket-card__desc">
+              {selectedStore.description || 'No description provided.'}
+            </p>
+            <div className="drawer-kv">
+              <span>Address</span>
+              <strong>
+                {[
+                  selectedStore.address?.line1,
+                  selectedStore.address?.city,
+                  selectedStore.address?.state,
+                  selectedStore.address?.pincode,
+                ]
+                  .filter(Boolean)
+                  .join(', ') || '—'}
+              </strong>
+            </div>
+            <div className="drawer-kv">
+              <span>Categories</span>
+              <strong>{(selectedStore.categories ?? []).join(', ') || 'General'}</strong>
+            </div>
+            <div className="drawer-kv">
+              <span>Radius</span>
+              <strong>{selectedStore.deliveryRadius ?? 5} km</strong>
+            </div>
+            <div className="drawer-kv">
+              <span>GMV / Catalog</span>
+              <strong>
+                {formatCurrency(selectedStore.revenue)} • {selectedStore.productCount} SKUs
+              </strong>
+            </div>
+          </div>
+        )}
+      </DetailDrawer>
     </AdminLayout>
   );
 };

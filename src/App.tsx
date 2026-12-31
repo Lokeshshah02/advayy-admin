@@ -4,6 +4,7 @@ import { InlineLoader } from './components/common/Loader';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ComplaintsPage } from './pages/ComplaintsPage';
+import { CouponsAuditPage } from './pages/CouponsAuditPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DeletedProfilesPage } from './pages/DeletedProfilesPage';
 import { DeliveriesPage } from './pages/DeliveriesPage';
@@ -42,6 +43,7 @@ const AppRoutes: React.FC = () => {
       <Route path="/deliveries" element={<DeliveriesPage />} />
       <Route path="/rider-bookings" element={<RiderBookingsPage />} />
       <Route path="/complaints" element={<ComplaintsPage />} />
+      <Route path="/coupons-audit" element={<CouponsAuditPage />} />
       <Route path="/help-shortcuts" element={<HelpManagerPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
