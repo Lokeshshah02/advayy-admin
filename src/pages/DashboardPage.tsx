@@ -121,11 +121,27 @@ export const DashboardPage: React.FC = () => {
               icon={<Package size={18} />}
             />
             <StatCard
+              label="Hourly Shifts (₹200/hr)"
+              value={formatCurrency(metrics.riderBookingRevenue ?? 0)}
+              sublabel={`${metrics.totalBookedRiderHours ?? 0} hrs booked • ${metrics.activeRiderBookings ?? 0} active • ~${metrics.averageOrdersPerBookedHour ?? 0} orders/hr`}
+              tone="accent"
+              icon={<Clock size={18} />}
+            />
+            <StatCard
               label="Open Complaints"
               value={metrics.openComplaints + metrics.inReviewComplaints}
               sublabel={`${metrics.openComplaints} open • ${metrics.inReviewComplaints} reviewing • ${metrics.resolvedComplaints} resolved`}
               tone={metrics.openComplaints > 0 ? 'danger' : 'success'}
               icon={<Megaphone size={18} />}
+            />
+            <DistributionBars
+              title="Hourly Shift Packages"
+              subtitle="1h vs 2h vs 3h+ bulk delivery bookings"
+              tone="accent"
+              entries={Object.entries(metrics.bookingDurationBreakdown ?? {}).map(([label, value]) => ({
+                label,
+                value,
+              }))}
             />
           </section>
 
@@ -135,6 +151,15 @@ export const DashboardPage: React.FC = () => {
               completed={metrics.completedOrders}
               pending={metrics.pendingOrders}
               failed={metrics.failedOrders}
+            />
+            <DistributionBars
+              title="Hourly Shift Packages"
+              subtitle="1h vs 2h vs 3h+ bulk delivery bookings"
+              tone="accent"
+              entries={Object.entries(metrics.bookingDurationBreakdown ?? {}).map(([label, value]) => ({
+                label,
+                value,
+              }))}
             />
           </section>
 
@@ -164,6 +189,15 @@ export const DashboardPage: React.FC = () => {
                 label: c.categoryName,
                 value: c.productCount,
                 hint: `${c.outOfStockCount} out`,
+              }))}
+            />
+            <DistributionBars
+              title="Hourly Shift Packages"
+              subtitle="1h vs 2h vs 3h+ bulk delivery bookings"
+              tone="accent"
+              entries={Object.entries(metrics.bookingDurationBreakdown ?? {}).map(([label, value]) => ({
+                label,
+                value,
               }))}
             />
           </section>
@@ -261,6 +295,15 @@ export const DashboardPage: React.FC = () => {
                 </div>
               )}
             </div>
+            <DistributionBars
+              title="Hourly Shift Packages"
+              subtitle="1h vs 2h vs 3h+ bulk delivery bookings"
+              tone="accent"
+              entries={Object.entries(metrics.bookingDurationBreakdown ?? {}).map(([label, value]) => ({
+                label,
+                value,
+              }))}
+            />
           </section>
 
           <section className="panel">
@@ -303,6 +346,15 @@ export const DashboardPage: React.FC = () => {
                 </table>
               </div>
             )}
+            <DistributionBars
+              title="Hourly Shift Packages"
+              subtitle="1h vs 2h vs 3h+ bulk delivery bookings"
+              tone="accent"
+              entries={Object.entries(metrics.bookingDurationBreakdown ?? {}).map(([label, value]) => ({
+                label,
+                value,
+              }))}
+            />
           </section>
         </div>
       ) : null}

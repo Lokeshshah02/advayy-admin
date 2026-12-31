@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import {
   Activity,
   Bike,
+  Clock,
   HelpCircle,
   LayoutDashboard,
   LogOut,
@@ -33,6 +34,7 @@ const NAV_ITEMS = [
   { to: '/stores', label: 'Stores Control', icon: Store },
   { to: '/products', label: 'All Products', icon: Package },
   { to: '/deliveries', label: 'Delivery Fleet', icon: Bike },
+  { to: '/rider-bookings', label: 'Hourly Shifts (₹200/hr)', icon: Clock },
   { to: '/complaints', label: 'Complaints Desk', icon: Megaphone },
   { to: '/help-shortcuts', label: 'Help & Shortcuts', icon: HelpCircle },
 ];

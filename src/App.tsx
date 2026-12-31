@@ -9,6 +9,7 @@ import { HelpManagerPage } from './pages/HelpManagerPage';
 import { LoginPage } from './pages/LoginPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { ProductsPage } from './pages/ProductsPage';
+import { RiderBookingsPage } from './pages/RiderBookingsPage';
 import { StoresPage } from './pages/StoresPage';
 import { UsersPage } from './pages/UsersPage';
 
@@ -32,6 +33,7 @@ const AppRoutes: React.FC = () => {
       <Route path="/stores" element={<StoresPage />} />
       <Route path="/products" element={<ProductsPage />} />
       <Route path="/deliveries" element={<DeliveriesPage />} />
+      <Route path="/rider-bookings" element={<RiderBookingsPage />} />
       <Route path="/complaints" element={<ComplaintsPage />} />
       <Route path="/help-shortcuts" element={<HelpManagerPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />

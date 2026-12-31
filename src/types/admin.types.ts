@@ -111,6 +111,14 @@ export interface AdminDashboardMetrics {
   totalDeliveries: number;
   completedDeliveries: number;
   rejectedDeliveries: number;
+  totalRiderBookings: number;
+  requestedRiderBookings: number;
+  activeRiderBookings: number;
+  completedRiderBookings: number;
+  cancelledRiderBookings: number;
+  totalBookedRiderHours: number;
+  riderBookingRevenue: number;
+  averageOrdersPerBookedHour: number;
   openComplaints: number;
   inReviewComplaints: number;
   resolvedComplaints: number;
@@ -118,6 +126,7 @@ export interface AdminDashboardMetrics {
   ordersByStatus: Record<string, number>;
   paymentMethodBreakdown: Record<string, number>;
   paymentStatusBreakdown: Record<string, number>;
+  bookingDurationBreakdown?: Record<string, number>;
   dailyTrend: DailyMetricPoint[];
   topStores: StoreSummaryItem[];
   lowStockAlerts: LowStockProductItem[];
@@ -228,6 +237,35 @@ export interface AdminDeliveryItem {
   deliveryPartnerName?: string;
   assignedAt?: string;
   deliveredAt?: string;
+}
+
+export type RiderBookingStatus =
+  | 'REQUESTED'
+  | 'ACCEPTED'
+  | 'ACTIVE'
+  | 'COMPLETED'
+  | 'CANCELLED';
+
+export interface AdminRiderBookingItem {
+  id: string;
+  bookingCode: string;
+  storeId: string;
+  storeName: string;
+  storeCity?: string;
+  managerName?: string;
+  deliveryPartnerName?: string;
+  deliveryPartnerPhone?: string;
+  durationHours: number;
+  hourlyRate: number;
+  totalPrice: number;
+  estimatedBulkOrders: number;
+  bulkOrdersDispatched: number;
+  vehiclePreference?: string;
+  checkInCode?: string;
+  status: RiderBookingStatus;
+  scheduledStartAt?: string;
+  scheduledEndAt?: string;
+  createdAt?: string;
 }
 
 export interface AuthSession {

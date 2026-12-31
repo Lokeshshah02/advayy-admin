@@ -4,6 +4,7 @@ import type {
   AdminDeliveryItem,
   AdminOrderItem,
   AdminProductItem,
+  AdminRiderBookingItem,
   AdminStoreItem,
   AdminUserItem,
   DeletedProfileItem,
@@ -11,6 +12,7 @@ import type {
   OrderOutcomeCategory,
   OrderStatus,
   PaymentMethod,
+  RiderBookingStatus,
   UserRole,
 } from '../types';
 
@@ -151,5 +153,32 @@ export const AdminService = {
     apiRequest<AdminDeliveryItem[]>(
       `/api/admin/deliveries${buildQuery({ status: status || undefined })}`,
       { token },
+    ),
+
+  getRiderBookings: (
+    token: string,
+    status?: RiderBookingStatus | '',
+    q?: string,
+  ): Promise<AdminRiderBookingItem[]> =>
+    apiRequest<AdminRiderBookingItem[]>(
+      `/api/admin/rider-bookings${buildQuery({
+        status: status || undefined,
+        q: q?.trim(),
+      })}`,
+      { token },
+    ),
+
+  updateRiderBookingStatus: (
+    token: string,
+    bookingId: string,
+    status: RiderBookingStatus,
+  ) =>
+    apiRequest<AdminRiderBookingItem>(
+      `/api/admin/rider-bookings/${encodeURIComponent(bookingId)}/status`,
+      {
+        method: 'PATCH',
+        token,
+        body: { status },
+      },
     ),
 };
